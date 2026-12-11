@@ -52,20 +52,11 @@ main() {
     sageveil_bg="#0F120F"
     sageveil_fg="#A8AFA6"
     sageveil_muted_fg="#8A928B"
-    sageveil_red="#9A6B6B"
-    sageveil_dyellow="#A09360"
-    sageveil_byellow="#BCAE76"
-    sageveil_green="#90976B"
-    sageveil_cyan="#7C9173"
-    sageveil_magenta="#876f7f"
+    sageveil_yellow="#A09360"
+    sageveil_green="#7F8660"
     sageveil_border="#4E504C"
-    sageveil_blue="#8A8493"
-    sageveil_bblue="#A39DAC"
-    sageveil_bcyan="#94A58A"
-    sageveil_bmagenta="#947e8d"
-    sageveil_bgreen="#959878"
-    sageveil_bred="#B08585"
-    sageveil_surface="#181D1A"
+    sageveil_bgreen="#838A6B"
+    sageveil_magenta="#927D8F"
     sageveil_overlay="#1D231F"
     sageveil_highlight="#262E27"
     sageveil_dim="#6F7B6F"
@@ -78,8 +69,11 @@ main() {
     queue_global_option status-right-length "200"
     queue_global_option status-justify "left"
 
+    queue_global_option popup-style "fg=$sageveil_fg,bg=$sageveil_bg"
+    queue_global_option popup-border-style "fg=$sageveil_border,bg=$sageveil_bg"
+
     queue_global_option message-style "fg=$sageveil_fg,bg=$sageveil_overlay"
-    queue_global_option message-command-style "fg=$sageveil_surface,bg=$sageveil_bred"
+    queue_global_option message-command-style "fg=$sageveil_bg,bg=$sageveil_magenta"
 
     # Pane border thickness: single, double, heavy, simple, number (tmux 3.2+)
     local pane_border_lines
@@ -89,12 +83,12 @@ main() {
     queue_global_option pane-border-style "fg=$sageveil_border"
     queue_global_option pane-active-border-style "fg=$sageveil_green"
     queue_global_option pane-border-lines "$pane_border_lines"
-    queue_global_option display-panes-active-colour "${sageveil_bblue}"
-    queue_global_option display-panes-colour "${sageveil_bmagenta}"
+    queue_global_option display-panes-active-colour "${sageveil_bgreen}"
+    queue_global_option display-panes-colour "${sageveil_muted_fg}"
 
-    queue_window_option window-status-style "fg=${sageveil_dim},bg=${sageveil_bg}"
-    queue_window_option window-status-activity-style "fg=${sageveil_magenta},bg=${sageveil_bg}"
-    queue_window_option window-status-current-style "fg=${sageveil_green},bg=${sageveil_bg}"
+    queue_window_option window-status-style "fg=${sageveil_muted_fg},bg=${sageveil_bg},none"
+    queue_window_option window-status-activity-style "fg=${sageveil_yellow},bg=${sageveil_bg},bold"
+    queue_window_option window-status-current-style "fg=${sageveil_bg},bg=${sageveil_green},bold"
 
     # Shows tmux session name
     local show_session
@@ -133,7 +127,7 @@ main() {
 
     # Shows truncated current working directory
     local show_directory
-    show_directory="$(read_tmux_setting "@sv_show_directory" "on")"
+    show_directory="$(read_tmux_setting "@sv_show_directory" "")"
 
     # Show icon then prefix is active
     local show_prefix_indicator
@@ -232,38 +226,38 @@ main() {
     left_separator="$(read_tmux_setting "@sv_left_separator" "$default_separator")"
 
     local session_icon_segment
-    readonly session_icon_segment="#[fg=$sageveil_bg,bg=$sageveil_magenta]  $current_session_icon  #[fg=$sageveil_magenta,bg=$sageveil_bg] "
+    readonly session_icon_segment="#[fg=$sageveil_fg,bg=$sageveil_bg] $current_session_icon "
 
     local session_name_segment
-    readonly session_name_segment="#[fg=$sageveil_green,bg=$sageveil_bg]#S "
+    readonly session_name_segment="#[fg=$sageveil_fg,bg=$sageveil_bg]#S "
 
     local session_count_segment
-    readonly session_count_segment="#[fg=$sageveil_blue]$session_count_icon #{server_sessions}$default_separator"
+    readonly session_count_segment="#[fg=$sageveil_muted_fg]$session_count_icon #{server_sessions}$default_separator"
 
     local ssh_indicator_segment=""
     if [[ "$show_ssh_indicator" == "on" ]] && tmux show-environment -g SSH_CONNECTION >/dev/null 2>&1; then
-        ssh_indicator_segment="#[fg=$sageveil_cyan]SSH$default_separator"
-        [[ "$show_ssh_hostname" == "on" ]] && ssh_indicator_segment="#[fg=$sageveil_bmagenta]󰌢 #H$default_separator"
+        ssh_indicator_segment="#[fg=$sageveil_yellow]SSH$default_separator"
+        [[ "$show_ssh_hostname" == "on" ]] && ssh_indicator_segment="#[fg=$sageveil_yellow]󰌢 #H$default_separator"
     fi
     readonly ssh_indicator_segment
 
     local user_segment
-    readonly user_segment="#[fg=$sageveil_blue]$username_icon#[fg=$sageveil_border]$right_separator#[fg=$sageveil_magenta]#(whoami)"
+    readonly user_segment="#[fg=$sageveil_dim]$username_icon#[fg=$sageveil_border]$right_separator#[fg=$sageveil_muted_fg]#(whoami)"
 
     local host_segment
-    readonly host_segment="$default_separator#[fg=$sageveil_magenta]$hostname_icon#[fg=$sageveil_border]$right_separator#[fg=$sageveil_blue]#H"
+    readonly host_segment="$default_separator#[fg=$sageveil_dim]$hostname_icon#[fg=$sageveil_border]$right_separator#[fg=$sageveil_muted_fg]#H"
 
     local date_time_segment
-    readonly date_time_segment="$default_separator#[fg=$sageveil_cyan]$date_time_icon#[fg=$sageveil_border]$right_separator#[fg=$sageveil_cyan]$date_time_format"
+    readonly date_time_segment="$default_separator#[fg=$sageveil_dim]$date_time_icon#[fg=$sageveil_border]$right_separator#[fg=$sageveil_muted_fg]$date_time_format"
 
     local directory_segment
-    readonly directory_segment="$default_separator#[fg=$sageveil_magenta]$current_folder_icon#[fg=$sageveil_border]$right_separator#[fg=$sageveil_magenta]#{b:pane_current_path}"
+    readonly directory_segment="$default_separator#[fg=$sageveil_dim]$current_folder_icon#[fg=$sageveil_border]$right_separator#[fg=$sageveil_muted_fg]#{b:pane_current_path}"
 
     local prefix_indicator_segment
-    readonly prefix_indicator_segment="#{?client_prefix,#[fg=$sageveil_red]$prefix_icon$default_separator,}"
+    readonly prefix_indicator_segment="#{?client_prefix,#[fg=$sageveil_magenta]$prefix_icon$default_separator,}"
 
     local zoom_indicator_segment
-    readonly zoom_indicator_segment="#{?window_zoomed_flag,#[fg=$sageveil_blue]$zoom_icon$default_separator,}"
+    readonly zoom_indicator_segment="#{?window_zoomed_flag,#[fg=$sageveil_green]$zoom_icon$default_separator,}"
 
     ### WINDOW STATUS
     local win_sep=":"
@@ -279,8 +273,8 @@ main() {
     fi
 
     # Custom window status that goes between the number and the window name
-    local window_segment_format="#[fg=$sageveil_dim]#I#[fg=$sageveil_border]$win_sep#[fg=$sageveil_muted_fg]#$win_name"
-    local current_window_segment_format="#[fg=$sageveil_bgreen]#I#[fg=$sageveil_border]$win_sep#[fg=$sageveil_bgreen]#$win_name"
+    local window_segment_format=" #I$win_sep#$win_name "
+    local current_window_segment_format="$window_segment_format"
 
     # Left status segments (order-sensitive)
     local -a left_segments=()
@@ -366,7 +360,7 @@ main() {
     queue_global_option status-left "$final_left"
     queue_global_option status-right "$final_right"
 
-    queue_window_option clock-mode-colour "${sageveil_red}"
+    queue_window_option clock-mode-colour "${sageveil_green}"
     queue_window_option mode-style "bg=${sageveil_highlight}"
 
     tmux "${command_queue[@]}"
